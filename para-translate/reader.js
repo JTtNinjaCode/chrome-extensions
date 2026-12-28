@@ -1,4 +1,7 @@
-const PARA_SIZE = 300; // target paragraph length (a CJK character counts as 2.5)
+// Paragraph length (a CJK character counts as 2.5)
+const PARA_MIN = 200;
+const PARA_SIZE = 300; // preferred
+const PARA_MAX = 540;
 const PROMPT = "Translate the following into Traditional Chinese (Taiwan usage). Keep technical terms and proper nouns in English, preserve the original paragraph breaks, and output only the translation:";
 
 const $ = (id) => document.getElementById(id);
@@ -10,22 +13,55 @@ const SENTENCE_END = /[.!?\u3002\uff01\uff1f\u2026]["'\u201d\u2019)\]\u300d\u300
 const weight = (s) => [...s].reduce((n, c) => n + (CJK.test(c) ? 2.5 : 1), 0);
 const join = (a, b) => (!a ? b : CJK.test(a.at(-1)) && CJK.test(b[0]) ? a + b : a + " " + b);
 
-// Caption lines -> sentences -> paragraphs. Without punctuation, cut at a max length instead.
+// Estimated silence after each caption line, in seconds. Lines only have a start time, so compare
+// the time until the next line with how long the text should take at the video's usual pace.
+function getPauses(lines) {
+  const starts = lines.map((l) => seconds(l.time));
+  const gaps = lines.map((_, i) => (i + 1 < lines.length ? starts[i + 1] - starts[i] : 0));
+  const paces = lines.flatMap((l, i) => (gaps[i] > 0 ? [gaps[i] / weight(l.text)] : [])).sort((a, b) => a - b);
+  const pace = paces[paces.length >> 1] || 0; // median
+  return lines.map((l, i) => Math.max(0, gaps[i] - pace * weight(l.text)));
+}
+
+// Caption lines -> sentences -> paragraphs. Each paragraph ends at the best break between
+// PARA_MIN and PARA_MAX: a sentence end if there is one, preferably followed by a pause.
 function toParagraphs(lines) {
+  const pauses = getPauses(lines);
+  const pieces = lines.flatMap(({ text }, line) => {
+    const split = text.split(/(?<=[.!?\u2026]["'\u201d\u2019)\]]*)\s+|(?<=[\u3002\uff01\uff1f][\u300d\u300f\uff09]*)(?![\u3002\uff01\uff1f\u300d\u300f\uff09])/).filter(Boolean);
+    return split.map((text, i) => ({ line, text, pause: i === split.length - 1 ? pauses[line] : 0 }));
+  });
+
   const paras = [];
-  let cur = null;
-  for (const [line, { text }] of lines.entries()) {
-    for (const piece of text.split(/(?<=[.!?\u2026]["'\u201d\u2019)\]]*)\s+|(?<=[\u3002\uff01\uff1f][\u300d\u300f\uff09]*)(?![\u3002\uff01\uff1f\u300d\u300f\uff09])/)) {
-      if (!piece) continue;
-      if (cur) {
-        const len = weight(cur.text);
-        if ((len >= PARA_SIZE && SENTENCE_END.test(cur.text)) || len >= PARA_SIZE * 1.8) cur = null;
+  for (let from = 0; from < pieces.length; ) {
+    let len = 0;
+    let to = from; // first piece of the next paragraph
+    let best = -Infinity;
+    for (let i = from; i < pieces.length; i++) {
+      len += weight(pieces[i].text) + 1;
+      if (len > PARA_MAX && i > from) break;
+      if (i === pieces.length - 1) {
+        to = pieces.length; // the rest fits
+        break;
       }
-      if (!cur) paras.push((cur = { text: "", parts: [] }));
-      const before = cur.text.length;
-      cur.text = join(cur.text, piece);
-      cur.parts.push({ line, text: cur.text.slice(before) });
+      const score =
+        (len < PARA_MIN ? -100 : 0) +
+        (SENTENCE_END.test(pieces[i].text) ? 6 : 0) +
+        Math.min(pieces[i].pause, 4) -
+        Math.abs(len - PARA_SIZE) / 200;
+      if (score > best) {
+        best = score;
+        to = i + 1;
+      }
     }
+    const para = { text: "", parts: [] };
+    for (const { line, text } of pieces.slice(from, to)) {
+      const before = para.text.length;
+      para.text = join(para.text, text);
+      para.parts.push({ line, text: para.text.slice(before) });
+    }
+    paras.push(para);
+    from = to;
   }
   return paras;
 }
