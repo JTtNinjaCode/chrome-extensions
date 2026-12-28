@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Para Translate",
+  "version": "2.0.0",
+  "description": "Select English text to see a Traditional Chinese translation beside it.",
+  "minimum_chrome_version": "138",
+  "permissions": ["storage"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "Open settings" }
+}

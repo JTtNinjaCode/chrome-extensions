@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Transcript Reader",
+  "version": "4.0.0",
+  "description": "Open the current YouTube video's transcript in a clean reader page. Click a paragraph to copy it.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open transcript reader" },
+  "icons": { "128": "icon128.png" }
+}

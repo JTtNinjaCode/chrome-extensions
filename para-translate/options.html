@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Para Translate Settings</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 480px; margin: 48px auto; padding: 0 16px; font: 16px/1.6 sans-serif; }
+    label { display: block; margin-top: 16px; }
+    input { box-sizing: border-box; width: 100%; padding: 8px; font: inherit; }
+    button { margin-top: 20px; padding: 8px 20px; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Settings</h1>
+  <p>Without an API key: uses Chrome's built-in translator.<br>With a key: uses Gemini, which considers context and keeps technical terms in English.</p>
+  <form id="form">
+    <label>Gemini API key
+      <input id="apiKey" type="password" autocomplete="off">
+    </label>
+    <label>Model
+      <input id="model" list="models" required>
+    </label>
+    <datalist id="models">
+      <option value="gemini-3.1-flash-lite"></option>
+      <option value="gemini-3.8-flash"></option>
+    </datalist>
+    <button>Save</button>
+    <span id="status" role="status"></span>
+  </form>
+  <script src="options.js"></script>
+</body>
+</html>
