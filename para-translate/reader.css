@@ -1,9 +1,9 @@
 :root {
   color-scheme: light dark;
-  --bg: #f7f7f5; --fg: #24262a; --dim: #696d75; --line: #d3d4d0; --hover: #ebecea; --accent: #1f5fbf; --now: #ffe08a;
+  --bg: #f7f7f5; --fg: #24262a; --dim: #696d75; --line: #d3d4d0; --hover: #ebecea; --accent: #1f5fbf; --now: #ffb800;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1b1d20; --fg: #d8d9db; --dim: #969aa2; --line: #3d4046; --hover: #272a2e; --accent: #8ab4f0; --now: #5c4a12; }
+  :root { --bg: #1b1d20; --fg: #d8d9db; --dim: #969aa2; --line: #3d4046; --hover: #272a2e; --accent: #8ab4f0; }
 }
 * { box-sizing: border-box; }
 body {
@@ -28,7 +28,7 @@ button:hover { background: var(--hover); }
 }
 .para:hover { background: var(--hover); }
 .para.copied { color: var(--dim); }
-.now { background: var(--now); color: var(--fg); border-radius: 3px; box-decoration-break: clone; }
+.now { background: var(--now); color: #1a1a1a; border-radius: 3px; box-decoration-break: clone; }
 [hidden] { display: none !important; }
 #back { position: fixed; right: 28px; bottom: 28px; background: var(--bg); font-size: 14px; }
 #back:hover { background: var(--hover); }
