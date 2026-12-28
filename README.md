@@ -1,24 +1,19 @@
-# Chrome Extensions
+# Para Translate
 
-Two small Chrome extensions with no build step.
+A small Chrome extension for reading English articles and YouTube transcripts in Traditional Chinese. No build step.
 
-## <img src="para-translate/icons/icon32.png" width="24" alt=""> Para Translate
+- **Translate:** select English text on a page to see the translation beside it.
+- **YouTube transcripts:** open a video and click the toolbar icon to read its transcript on a clean page. Select text there to translate it, or click a paragraph to copy it with a translation prompt.
 
-Select English text on any page to see a Traditional Chinese translation beside it.
-
-Works without an API key, using Chrome's built-in translator. To use Gemini instead, click the toolbar icon and enter a Gemini API key. The selected text, the text around it, and the page title are then sent to Google's Gemini API.
+Works without an API key, using Chrome's built-in translator. To use Gemini instead, click the toolbar icon on any page other than YouTube and enter a Gemini API key. The selected text, the text around it, and the page title are then sent to Google's Gemini API.
 
 Requires Chrome 138 or later.
-
-## <img src="yt-transcript/icons/icon32.png" width="24" alt=""> YouTube Transcript Reader
-
-Open a YouTube video and click the toolbar icon to read its transcript on a clean page. Click a paragraph to copy it, together with a prompt for translating it into Traditional Chinese.
 
 ## Install
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select `para-translate` or `yt-transcript`.
+3. Click **Load unpacked** and select the `para-translate` folder.
 
 ## License
 
